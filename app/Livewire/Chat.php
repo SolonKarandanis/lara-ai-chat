@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Ai\Agents\ChatAssistant;
+use App\Models\Conversation;
 use Laravel\Ai\Streaming\Events\TextDelta;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class Chat extends Component
@@ -14,10 +16,34 @@ class Chat extends Component
 
     public array $messages = [];
 
+    #[Locked]
     public ?string $conversationId = null;
+
+    public function mount(?string $conversationId=null): void
+    {
+        if (! $conversationId) {
+            return;
+        }
+
+        // 404 if it isn't this user's conversation
+        $conversation = Conversation::query()->where('participant_id', auth()->id())->findOrFail($conversationId);
+
+        $this->conversationId = $conversation->id;
+        $this->messages = $conversation->messages()
+            ->whereIn('role', ['user', 'assistant'])
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->get(['role', 'content'])
+            ->toArray();
+    }
 
     public function send(): void
     {
+        // Ignore a new message while a reply is still pending
+        if ($this->question !== '') {
+            return;
+        }
+
         $this->validate(['input' => 'required|string|max:400']);
 
         $this->question = $this->input;
@@ -28,6 +54,10 @@ class Chat extends Component
 
     public function respond(): void
     {
+        if ($this->question === '') {
+            return;
+        }
+
         $agent = new ChatAssistant;
         $this->conversationId ?
             $agent->continue($this->conversationId, as: auth()->user())
@@ -46,6 +76,9 @@ class Chat extends Component
         $this->conversationId = $stream->conversationId;
         $this->messages[] = ['role' => 'assistant', 'content' => $answer];
         $this->question = '';
+
+        $this->js('history.replaceState(history.state, "", '.json_encode(route('chat', $this->conversationId)).')');
+        $this->dispatch('conversation-updated', id: $this->conversationId);
     }
 
     public function render()

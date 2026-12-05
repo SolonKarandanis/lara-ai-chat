@@ -7,7 +7,7 @@
     @endforeach
 
     @if ($question)
-        <div>
+        <div wire:key="pending-answer">
             <strong>AI:</strong>
             <span class="whitespace-pre-wrap" wire:stream="answer"></span>
         </div>
