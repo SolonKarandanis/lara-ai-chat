@@ -19,7 +19,7 @@ class Chat extends Component
     #[Locked]
     public ?string $conversationId = null;
 
-    public function mount(?string $conversationId=null): void
+    public function mount(?string $conversationId = null): void
     {
         if (! $conversationId) {
             return;
