@@ -2,7 +2,7 @@
 
 namespace App\Livewire;
 
-use App\Models\Conversation;
+use App\Repository\ConversationRepository;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\View\View;
 use Livewire\Attributes\On;
@@ -11,6 +11,13 @@ use Livewire\Component;
 class ConversationList extends Component
 {
     public ?string $activeId = null;
+
+    protected ConversationRepository $conversationRepository;
+
+    public function boot(ConversationRepository $conversationRepository): void
+    {
+        $this->conversationRepository = $conversationRepository;
+    }
 
     public function mount(): void
     {
@@ -23,27 +30,24 @@ class ConversationList extends Component
         $this->activeId = $id;
     }
 
-    public function rename(string $id,string $title):void{
-        $title=trim($title);
-        if($title === ''){
+    public function rename(string $id, string $title): void
+    {
+        $title = trim($title);
+        if ($title === '') {
             return;
         }
 
         // 404 if it isn't this user's conversation
-        $conversation = Conversation::query()->where('participant_id', auth()->id())->findOrFail($id);
+        $conversation = $this->conversationRepository->findConversation(auth()->user(), $id);
 
-        $conversation->timestamps = false; // keep its place in the list
-        $conversation->title = mb_substr($title, 0, 255);
-        $conversation->save();
+        $this->conversationRepository->updateConversationTitle($conversation, $title);
     }
 
     public function render(): Factory|\Illuminate\Contracts\View\View|View
     {
         return view('livewire.conversation-list', [
-            'conversations' => auth()->user()->conversations()
-                ->latest('updated_at')
-                ->limit(30)
-                ->get(),
+            'conversations' => $this->conversationRepository
+                ->findLatestParticipantConversations(auth()->user()),
         ]);
     }
 }

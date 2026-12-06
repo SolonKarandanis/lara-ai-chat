@@ -3,7 +3,9 @@
 namespace App\Livewire;
 
 use App\Ai\Agents\ChatAssistant;
-use App\Models\Conversation;
+use App\Models\ConversationMessage;
+use App\Repository\ConversationMessageRepository;
+use App\Repository\ConversationRepository;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\View\View;
 use Laravel\Ai\Streaming\Events\TextDelta;
@@ -16,10 +18,25 @@ class Chat extends Component
 
     public string $question = '';
 
+    /**
+     * @var array<int, array{role: string, content: string}>
+     */
     public array $messages = [];
 
     #[Locked]
     public ?string $conversationId = null;
+
+    protected ConversationRepository $conversationRepository;
+
+    protected ConversationMessageRepository $conversationMessageRepository;
+
+    public function boot(
+        ConversationRepository $conversationRepository,
+        ConversationMessageRepository $conversationMessageRepository,
+    ): void {
+        $this->conversationRepository = $conversationRepository;
+        $this->conversationMessageRepository = $conversationMessageRepository;
+    }
 
     public function mount(?string $conversationId = null): void
     {
@@ -28,15 +45,17 @@ class Chat extends Component
         }
 
         // 404 if it isn't this user's conversation
-        $conversation = Conversation::query()->where('participant_id', auth()->id())->findOrFail($conversationId);
+        $conversation = $this->conversationRepository->findConversation(auth()->user(), $conversationId);
 
         $this->conversationId = $conversation->id;
-        $this->messages = $conversation->messages()
-            ->whereIn('role', ['user', 'assistant'])
-            ->orderBy('created_at')
-            ->orderBy('id')
-            ->get(['role', 'content'])
-            ->toArray();
+        $this->messages = $this->conversationMessageRepository
+            ->findChatHistory($conversation)
+            ->map(fn (ConversationMessage $message): array => [
+                'role' => $message->role,
+                'content' => $message->content,
+            ])
+            ->values()
+            ->all();
     }
 
     public function send(): void
