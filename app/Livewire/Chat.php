@@ -4,6 +4,8 @@ namespace App\Livewire;
 
 use App\Ai\Agents\ChatAssistant;
 use App\Models\Conversation;
+use Illuminate\Contracts\View\Factory;
+use Illuminate\View\View;
 use Laravel\Ai\Streaming\Events\TextDelta;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -81,7 +83,7 @@ class Chat extends Component
         $this->dispatch('conversation-updated', id: $this->conversationId);
     }
 
-    public function render()
+    public function render(): Factory|\Illuminate\Contracts\View\View|View
     {
         return view('livewire.chat');
     }
