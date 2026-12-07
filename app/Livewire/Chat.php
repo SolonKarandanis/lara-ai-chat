@@ -100,6 +100,7 @@ class Chat extends Component
 
         $this->js('history.replaceState(history.state, "", '.json_encode(route('chat', $this->conversationId)).')');
         $this->dispatch('conversation-updated', id: $this->conversationId);
+        $this->js("setTimeout(() => document.getElementById('chat-input')?.focus(), 50)");
     }
 
     public function render(): Factory|\Illuminate\Contracts\View\View|View
