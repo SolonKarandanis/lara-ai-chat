@@ -45,4 +45,10 @@ class ConversationRepository
         $conversation->title = mb_substr($title, 0, 255);
         $conversation->save();
     }
+
+    public function deleteConversation(User $participant, string $conversationId): void
+    {
+        $conversation = $this->findConversation($participant, $conversationId);
+        $conversation->delete();
+    }
 }

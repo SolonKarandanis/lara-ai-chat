@@ -35,7 +35,31 @@
                         @click="menu = false; editing = true; $nextTick(() => $refs.input.select())">
                     {{ __('Rename') }}
                 </button>
+                <button type="button"
+                        class="w-full rounded px-3 py-1.5 text-left text-sm text-red-600 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-700"
+                        wire:click="confirmDelete(@js($conversation->id))"
+                        @click="menu = false">
+                    {{ __('Delete') }}
+                </button>
             </div>
         </div>
     @endforeach
+    <flux:modal name="delete-conversation" class="min-w-[22rem]">
+        <div class="space-y-6">
+            <div>
+                <flux:heading size="lg">{{ __('Delete conversation?') }}</flux:heading>
+                <flux:text class="mt-2">
+                    {{ __('“:title” and all its messages will be permanently deleted. This cannot be undone.', ['title' => $deleteTitle]) }}
+                </flux:text>
+            </div>
+
+            <div class="flex gap-2">
+                <flux:spacer />
+                <flux:modal.close>
+                    <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                </flux:modal.close>
+                <flux:button variant="danger" wire:click="deleteConversation">{{ __('Delete') }}</flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </div>
