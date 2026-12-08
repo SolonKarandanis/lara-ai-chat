@@ -8,8 +8,8 @@
                 </div>
             @else
                 <div class="flex justify-start" wire:key="msg-{{ $loop->index }}">
-                    <div class="max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-bl-sm
-                    bg-zinc-100 px-4 py-2 text-zinc-900 dark:bg-zinc-600 dark:text-zinc-100">{{ $message['content'] }}</div>
+                    <div class="prose prose-zinc min-w-0 max-w-[80%] rounded-2xl
+                    rounded-bl-sm bg-zinc-100 px-4 py-2 dark:prose-invert dark:bg-zinc-600">{!! Str::markdown($message['content'], ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>
                 </div>
             @endif
         @endforeach
