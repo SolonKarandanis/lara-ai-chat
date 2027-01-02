@@ -51,6 +51,9 @@ class ConversationMessage extends Model
 
     public $incrementing = false;
 
+    /**
+     * @return BelongsTo<Conversation, $this>
+     */
     public function conversation(): BelongsTo
     {
         return $this->belongsTo(Conversation::class, 'conversation_id');
