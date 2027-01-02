@@ -37,7 +37,6 @@ class ChatAssistant implements Agent, Conversational, HasTools
 
     }
 
-
     /**
      * Get the tools available to the agent.
      *
