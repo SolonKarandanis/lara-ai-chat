@@ -39,6 +39,9 @@ class Conversation extends Model
 
     public $incrementing = false;
 
+    /**
+     * @return MorphTo<Model, $this>
+     */
     public function participant(): MorphTo
     {
         return $this->morphTo();
